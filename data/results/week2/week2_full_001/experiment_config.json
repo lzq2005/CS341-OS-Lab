@@ -1,0 +1,37 @@
+{
+  "config": {
+    "num_requests": 100000,
+    "num_keys": 10000,
+    "seed": 42,
+    "capacities": [
+      100,
+      500,
+      1000,
+      2000
+    ],
+    "small_ratio": 0.1,
+    "workloads": [
+      "uniform",
+      "hotspot",
+      "sequential",
+      "zipf"
+    ],
+    "smoke": {
+      "num_requests": 1000,
+      "num_keys": 100,
+      "capacities": [
+        10,
+        20
+      ]
+    },
+    "scope": "Synthetic Workload Evaluation",
+    "warmup_requests": 0
+  },
+  "run_id": "week2_full_001",
+  "phase": "full",
+  "is_test_data": false,
+  "stage_label": "Week 2 (planned 2026/11/16-11/22)",
+  "started_at_utc": "2026-11-09T15:04:59.881326+00:00",
+  "repetitions": 2,
+  "scale_changes": "Smoke only; full configuration unchanged"
+}

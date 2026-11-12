@@ -1,0 +1,3 @@
+# Preserve generated evidence bytes and their recorded SHA-256 checksums.
+data/results/** -text whitespace=cr-at-eol
+tests/examples/** -text whitespace=cr-at-eol

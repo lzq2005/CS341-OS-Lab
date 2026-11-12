@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# CS341 Member 2 project-specific exclusions
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+# Traces can be large. Keep the directory, not downloaded datasets.
+data/traces/*
+!data/traces/.gitkeep
+
+# Local environments, secrets and temporary output
+env/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# FakeCache outputs belong under tests/examples only.
+data/results/*fake*
