@@ -145,3 +145,7 @@ OK (skipped=3)
 ## Pre-upload review
 
 Explicit project paths were staged. Secret-pattern scanning found no credential matches; no file exceeds 1 MB. Generated evidence bytes match the Git index. `.gitattributes` disables text conversion for result and example artifacts so their checksums survive checkout. The complete inventory is in `upload_file_manifest_2026-11-12.txt`. An initial local commit normalized line endings; the following fix restores original evidence bytes before any push.
+
+## Target repository integration
+
+Target: https://github.com/lzq2005/CS341-OS-Lab . Branch: `member2-week1-week2`. The remote initialization commit `e77b1b837a6b32861d37f23da6344232ae1b1275` is preserved as an ancestor. Its README directory descriptions, ignore rules and all placeholder files are retained. Remote main is not updated. A fresh temporary clone passed all 86 discovered unittests (83 passed, 3 skipped), both Week 2 artifact validations and byte-for-byte result checks. No member algorithm implementation is present or modified.

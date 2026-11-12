@@ -1,6 +1,7 @@
 .gitattributes
 .gitignore
 README.md
+benchmarks/.gitkeep
 configs/week2.json
 data/results/.gitkeep
 data/results/week2/README.md
@@ -29,14 +30,18 @@ data/results/week2/week2_smoke_001/source_hashes.json
 data/results/week2/week2_smoke_001/trace_manifest.json
 data/results/week2/week2_smoke_001/validation.json
 data/traces/.gitkeep
+docs/.gitkeep
 docs/algorithm_interface.md
 docs/experiment_protocol.md
 docs/upload_file_manifest_2026-11-12.txt
 docs/upload_verification_2026-11-12.md
 docs/week2_integration.md
 docs/week2_results.md
+experiments/.gitkeep
 figures/.gitkeep
 requirements.txt
+results/.gitkeep
+src/.gitkeep
 src/__init__.py
 src/algorithm_adapters.py
 src/algorithm_registry.py
@@ -45,6 +50,7 @@ src/algorithms/__init__.py
 src/experiment.py
 src/week2.py
 src/workloads.py
+tests/.gitkeep
 tests/__init__.py
 tests/examples/week1_fakecache_demo.csv
 tests/fake_cache.py

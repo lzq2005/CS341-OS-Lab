@@ -1,4 +1,4 @@
-# s3fifo-replication
+# CS341操作系统实验 — s3fifo-replication
 
 CS341 S3-FIFO 论文复现课程项目。参考 SOSP 2023 论文
 [FIFO Queues Are All You Need for Cache Eviction](https://jasony.me/publication/sosp23-s3fifo.pdf)
@@ -208,3 +208,16 @@ data/results/week2/week2_full_001/
 Small/Main 大小是目标而非冷启动时的独立硬上限；官方 C 快照与论文的频率处理细节需由 Member 1 明确核对。
 详见 [分析记录](docs/week2_results.md) 和 [算法接入/Member 3 交接](docs/week2_integration.md)。
 本周未运行真实 Trace、原生多线程吞吐量、最终绘图或 Week 3 Small Queue 5%/10%/20% 参数研究。
+
+## 仓库初始化目录
+
+仓库原有目录占位文件保持保留。当前 Member 2 配置位于 `configs/`，实验记录位于 `data/results/week2/`；`experiments/`、`benchmarks/`、`results/` 保留供后续团队工作使用。
+
+### 初始化目录说明
+
+- `src/`：算法与模拟器实现。
+- `tests/`：正确性测试。
+- `experiments/`：实验脚本与配置。
+- `benchmarks/`：基准测试与工作负载说明。
+- `results/`：实验结果。
+- `docs/`：论文阅读笔记、设计与复现文档。
