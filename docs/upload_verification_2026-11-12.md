@@ -141,3 +141,7 @@ Ran 86 tests in 0.696s
 OK (skipped=3)
 
 ```
+
+## Pre-upload review
+
+Explicit project paths were staged. Secret-pattern scanning found no credential matches; no file exceeds 1 MB. Generated evidence bytes match the Git index. `.gitattributes` disables text conversion for result and example artifacts so their checksums survive checkout. The complete inventory is in `upload_file_manifest_2026-11-12.txt`. An initial local commit normalized line endings; the following fix restores original evidence bytes before any push.
