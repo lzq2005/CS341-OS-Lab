@@ -1,0 +1,7 @@
+Python: 3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]
+Executable: C:\Users\lzq\AppData\Local\Programs\Python\Python310\python.exe
+Platform: Windows-10-10.0.26200-SP0
+Machine: AMD64
+Dependencies: Python standard library only
+Scope: single-process Python synthetic cache simulation
+No native multithreaded throughput measurement; no 6x speedup claim.

@@ -1,0 +1,11 @@
+{
+  "num_requests": 100000,
+  "num_keys": 10000,
+  "seed": 42,
+  "capacities": [100, 500, 1000, 2000],
+  "small_ratio": 0.10,
+  "workloads": ["uniform", "hotspot", "sequential", "zipf"],
+  "smoke": {"num_requests": 1000, "num_keys": 100, "capacities": [10, 20]},
+  "scope": "Synthetic Workload Evaluation",
+  "warmup_requests": 0
+}

@@ -1,0 +1,1 @@
+run_id,phase,workload,algorithm,seed,num_requests,num_keys,capacity,small_ratio,hits,misses,hit_ratio,miss_ratio,miss_ratio_reduction_vs_fifo,trace_sha256,workload_params,algorithm_params,is_test_data,reproducibility_verified

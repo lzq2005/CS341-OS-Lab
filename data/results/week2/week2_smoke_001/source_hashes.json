@@ -1,0 +1,11 @@
+{
+  "src/__init__.py": "5aba11dcffc88568426dc55cd802e4c0ca322cf246f2b527e680c158cee3a60e",
+  "src/algorithm_adapters.py": "2feb11e1dce39bb1544eab095037b9d5608489fd4c1e5a87ce78dd81c8eb3f50",
+  "src/algorithm_registry.py": "b799821a6774fdec5f9b039666ec173fc36a859f6bf0378fee52cdd925774d6e",
+  "src/algorithm_validation.py": "df36c812914310954b470d271db9e80f1114d6b46a3fb86ffc33487d7e773aaf",
+  "src/algorithms/__init__.py": "8b4eccbca3cc7d2fc0a8dc17effabcc5dff6a49ceee17cfd3b498c6d863787ac",
+  "src/experiment.py": "23d5ab0024ac9abd0b17db03adca0a56c4de04b48a2c77baab7771efdc673ea1",
+  "src/week2.py": "d58fb7f047f95f094966c85a5444d21c891775d79e57704f7d43f7670a14b499",
+  "src/workloads.py": "10d1a9c42d62725688e71de551b5e12abdb108467164616f6a7c3d54b38fc206",
+  "configs/week2.json": "dfcea13b9a7f84a03c9c56b8758394617457cc7696b7f485236d075c882254c7"
+}

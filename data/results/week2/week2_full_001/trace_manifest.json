@@ -1,0 +1,202 @@
+[
+  {
+    "phase": "smoke",
+    "workload": "uniform",
+    "seed": 42,
+    "num_requests": 1000,
+    "num_keys": 100,
+    "parameters": {},
+    "trace_sha256": "69b4e62e9b026868aa1c093b0bfaa224f004c6bfc0f1e9856c46b07232fe1752",
+    "reproducibility_verified": true,
+    "observed_unique_keys": 100,
+    "first_10": [
+      81,
+      14,
+      3,
+      94,
+      35,
+      31,
+      28,
+      17,
+      94,
+      13
+    ]
+  },
+  {
+    "phase": "smoke",
+    "workload": "hotspot",
+    "seed": 42,
+    "num_requests": 1000,
+    "num_keys": 100,
+    "parameters": {
+      "hot_fraction": 0.2,
+      "hot_probability": 0.8
+    },
+    "trace_sha256": "694f67feeb4ab498c7ff8b0076f5ca96ef07a9cff8fb2dd71985d75fbeabfa3b",
+    "reproducibility_verified": true,
+    "observed_unique_keys": 94,
+    "first_10": [
+      0,
+      7,
+      3,
+      17,
+      13,
+      2,
+      16,
+      17,
+      17,
+      14
+    ]
+  },
+  {
+    "phase": "smoke",
+    "workload": "sequential",
+    "seed": 42,
+    "num_requests": 1000,
+    "num_keys": 100,
+    "parameters": {
+      "start": 0,
+      "uses_seed": false
+    },
+    "trace_sha256": "fdc17666ee4133a587789aa0d3edb369bad2d3e8f764909829e4f05e6b7cb78a",
+    "reproducibility_verified": true,
+    "observed_unique_keys": 100,
+    "first_10": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  {
+    "phase": "smoke",
+    "workload": "zipf",
+    "seed": 42,
+    "num_requests": 1000,
+    "num_keys": 100,
+    "parameters": {
+      "alpha": 1.0
+    },
+    "trace_sha256": "937b3be3638212da7877c0545029c4576406e4eb8d435e5f828f1a3a2cc3483c",
+    "reproducibility_verified": true,
+    "observed_unique_keys": 97,
+    "first_10": [
+      14,
+      0,
+      1,
+      1,
+      25,
+      18,
+      56,
+      0,
+      4,
+      0
+    ]
+  },
+  {
+    "phase": "full",
+    "workload": "uniform",
+    "seed": 42,
+    "num_requests": 100000,
+    "num_keys": 10000,
+    "parameters": {},
+    "trace_sha256": "c82af7c05fbe31bf5549fba2d89406563a34286980578857144c4fab1aebaada",
+    "reproducibility_verified": true,
+    "observed_unique_keys": 10000,
+    "first_10": [
+      1824,
+      409,
+      4506,
+      4012,
+      3657,
+      2286,
+      1679,
+      8935,
+      1424,
+      9674
+    ]
+  },
+  {
+    "phase": "full",
+    "workload": "hotspot",
+    "seed": 42,
+    "num_requests": 100000,
+    "num_keys": 10000,
+    "parameters": {
+      "hot_fraction": 0.2,
+      "hot_probability": 0.8
+    },
+    "trace_sha256": "958d4044d372aebf0f79202cd0712eed142d67def7f9d291c17fc5d46daa516c",
+    "reproducibility_verified": true,
+    "observed_unique_keys": 9344,
+    "first_10": [
+      51,
+      501,
+      1508,
+      1516,
+      2712,
+      65,
+      447,
+      1232,
+      407,
+      1436
+    ]
+  },
+  {
+    "phase": "full",
+    "workload": "sequential",
+    "seed": 42,
+    "num_requests": 100000,
+    "num_keys": 10000,
+    "parameters": {
+      "start": 0,
+      "uses_seed": false
+    },
+    "trace_sha256": "e14270a75c5f3b8c17006cb320aca575b9556cc14e7f239fc00c6107af79b4b8",
+    "reproducibility_verified": true,
+    "observed_unique_keys": 10000,
+    "first_10": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  {
+    "phase": "full",
+    "workload": "zipf",
+    "seed": 42,
+    "num_requests": 100000,
+    "num_keys": 10000,
+    "parameters": {
+      "alpha": 1.0
+    },
+    "trace_sha256": "dc62441a8e91cd6020c450847b891fc3cd6e673886cc53d338a44bdc8a181350",
+    "reproducibility_verified": true,
+    "observed_unique_keys": 8611,
+    "first_10": [
+      292,
+      0,
+      7,
+      4,
+      757,
+      421,
+      3480,
+      0,
+      34,
+      0
+    ]
+  }
+]

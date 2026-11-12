@@ -1,0 +1,5 @@
+workload,algorithm,seed,capacity,num_keys,num_requests,hits,misses,hit_ratio,miss_ratio,workload_params,algorithm_params,trace_sha256,is_test_data
+uniform,FakeCache,42,3,10,8,4,4,0.5,0.5,{},{},1aba41ac0fa049ed5c000a89f22ff2f2fdf732bfc0da05d6e68576fdc5206210,True
+hotspot,FakeCache,42,3,10,8,4,4,0.5,0.5,"{""hot_fraction"":0.2,""hot_probability"":0.8}",{},fef9f70c7529fb744072109d2661befb50262360abc7b213982ec95703e5eea0,True
+sequential,FakeCache,,3,10,8,4,4,0.5,0.5,"{""start"":0}",{},29101ebf1ead685029508789eee51c4d4fff65524064d8e32a48efded7036982,True
+zipf,FakeCache,42,3,10,8,4,4,0.5,0.5,"{""alpha"":1.0}",{},677827b05c3b770c9aa791cd5a43075381c9bc751971b98cd68a6003c224b34d,True

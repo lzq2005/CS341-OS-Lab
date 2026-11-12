@@ -1,0 +1,32 @@
+{
+  "FIFO": {
+    "name": "FIFO",
+    "module": "src.algorithms.fifo",
+    "class_name": "FIFO",
+    "owner": "Member 3",
+    "status": "PENDING",
+    "reason": "implementation file not provided",
+    "source_sha256": null,
+    "checks": []
+  },
+  "LRU": {
+    "name": "LRU",
+    "module": "src.algorithms.lru",
+    "class_name": "LRU",
+    "owner": "Member 3",
+    "status": "PENDING",
+    "reason": "implementation file not provided",
+    "source_sha256": null,
+    "checks": []
+  },
+  "S3FIFO": {
+    "name": "S3FIFO",
+    "module": "src.algorithms.s3fifo",
+    "class_name": "S3FIFO",
+    "owner": "Member 1",
+    "status": "PENDING",
+    "reason": "implementation file not provided",
+    "source_sha256": null,
+    "checks": []
+  }
+}

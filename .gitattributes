@@ -1,0 +1,3 @@
+# Preserve generated evidence bytes so recorded SHA-256 checks survive cloning.
+data/results/** -text
+tests/examples/** -text
