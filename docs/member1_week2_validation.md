@@ -118,7 +118,7 @@ for capacity in (100, 500):
 
 六组日志都显示处理了 10,000 条请求。两组汇总未命中率相同，其余四组的绝对差在 0.02 至 0.21 个百分点之间。这次只核对总未命中率，尚未逐请求比较 C 版和 Python 版的命中结果，也没有单独测定各项实现差异对结果的影响。FIFO、LRU、S3-FIFO 的小组正式对比另行运行。
 
-在准备好输入的 Ubuntu 共享目录下执行 `bash run.sh` 可重跑。脚本输出 `configure.log`、`build.log`、三个 `cachesim-*.log` 和 `comparison.csv`。C 版对照的核心命令如下。 [作者复现指南](https://github.com/Thesys-lab/sosp23-s3fifo/blob/6bc49d9630572721b41cd08adfa982775f3cb1de/doc/AE.md)
+在准备好输入的 Ubuntu 目录下执行 `bash run.sh` 可重跑。脚本输出 `configure.log`、`build.log`、三个 `cachesim-*.log` 和 `comparison.csv`。C 版对照的核心命令如下。 [复验脚本、准备步骤和原始日志](../experiments/member1-week2-libcachesim/README.md) · [作者复现指南](https://github.com/Thesys-lab/sosp23-s3fifo/blob/6bc49d9630572721b41cd08adfa982775f3cb1de/doc/AE.md)
 
 ```bash
 for ratio in 0.05 0.10 0.20; do

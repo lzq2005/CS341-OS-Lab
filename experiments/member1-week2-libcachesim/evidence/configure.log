@@ -1,0 +1,53 @@
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- CMAKE_CXX_FLAGS_DEBUG -g CMAKE_CXX_FLAGS_RELWITHDEBINFO -O2 -g -DNDEBUG CMAKE_CXX_FLAGS_RELEASE -O3 -DNDEBUG
+-- SUPPORT TTL OFF, USE_HUGEPAGE OFF, LOGLEVEL INFO, ENABLE_GLCACHE OFF, ENABLE_LRB OFF, SUPPORT_ZSTD_TRACE OFF
+-- Found PkgConfig: /usr/bin/pkg-config (found version "2.5.1")
+-- Checking for one of the modules 'glib-2.0'
+-- Found GLib: /usr/lib/x86_64-linux-gnu/libglib-2.0.so (found version "2.88.0")
+-- Not Found Tcmalloc: Tcmalloc_LIBRARY-NOTFOUND
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- <<++=====------------------\/------------------=====++>>
+-- <<++              libCacheSim summary             ++>>
+-- <<++=====------------------/\------------------=====++>>
+-- ================== dependency related ==================
+-- glib found?     TRUE - LIBS=/usr/lib/x86_64-linux-gnu/libglib-2.0.so, header =/usr/include/glib-2.0;/usr/lib/x86_64-linux-gnu/glib-2.0/include
+-- tcmalloc found? FALSE - LIBS=, header=
+-- ZSTD found?  - LIBS=, header=
+-- ==================== CMake related =====================
+-- platform          = Linux 7.0.0-38-generic
+-- CPU type          = x86_64
+-- cmake source      = /tmp/tmp.gyh7XUTbyk/libCacheSim
+-- cmake compiler    = /usr/bin/cc
+-- CMAKE_BUILD_TYPE  = Release
+-- CFLAGS            =    -Wl,--export-dynamic  -fno-builtin-malloc -fno-builtin-calloc -fno-builtin-realloc -fno-builtin-free
+-- LIBS              = /usr/lib/x86_64-linux-gnu/libglib-2.0.so
+-- Installation path = /usr/local
+-- ========================================================
+-- ============= Status of optional features ==============
+-- ========================================================
+-- Building without test
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/tmp.gyh7XUTbyk/build
