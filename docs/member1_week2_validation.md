@@ -1,6 +1,6 @@
 # Week 2 · Member 1 S3-FIFO 验证记录
 
-2026 年 11 月 13 日在 `member1-week1-s3fifo` 分支的 `f0db942` 上完成验证。小组框架将 S3-FIFO 标为 `READY`。全仓 99 项测试中通过 97 项，FIFO 和 LRU 的实现验收各跳过 1 项。待 Member 3 接入后，由组长运行三种算法的正式对比。
+2026 年 11 月 13 日在 `member1-week1-s3fifo` 分支的 `f0db942` 上完成 Python 验证。小组框架将 S3-FIFO 标为 `READY`。当次全仓测试通过 97 项，FIFO 和 LRU 的实现验收各跳过 1 项。11 月 14 日在 Ubuntu 编译并运行作者的 C 模拟器，完成同一段 Twitter 样例的六组对照。
 
 ## 对照论文和作者源码
 
@@ -103,4 +103,27 @@ for capacity in (100, 500):
 '@ | python -B -
 ```
 
-这里记录的是小组 Python 实现的短轨迹验证。样例结果只适用于这 10,000 条请求，正式对比需等 FIFO 和 LRU 接入。作者 C 版已完成源码对照。本机未检测到已安装的 WSL 发行版或 Docker，官方模拟器的编译及逐请求对照待在 Ubuntu 环境运行。 [作者复现指南](https://github.com/Thesys-lab/sosp23-s3fifo/blob/6bc49d9630572721b41cd08adfa982775f3cb1de/doc/AE.md)
+## 作者 libCacheSim 与 Python 对照
+
+在 Ubuntu 虚拟机用 GCC 15.2.0 编译作者快照 `6bc49d9` 的 `cachesim`。使用相同的 10,000 个按时间顺序排列的对象 ID，容量按对象数计，零预热。输入转为 `oracleGeneral` 二进制格式，保留原时间戳，每条请求的对象大小设为 1。每个 Small 比例同时传入容量 100 和 500，走模拟器的多缓存入口，确保第一批时间戳为 0 的请求也计入结果。C 版只改 `fifo-size-ratio`，Ghost 比例和晋升阈值沿用作者默认值。
+
+| 容量（对象数） | Small 比例 | Python 未命中率 | 作者 C 版未命中率 | C − Python（百分点） |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 5% | 54.04% | 54.13% | +0.09 |
+| 100 | 10% | 52.44% | 52.42% | −0.02 |
+| 100 | 20% | 51.34% | 51.13% | −0.21 |
+| 500 | 5% | 41.10% | 41.10% | 0.00 |
+| 500 | 10% | 40.73% | 40.73% | 0.00 |
+| 500 | 20% | 40.43% | 40.33% | −0.10 |
+
+六组日志都显示处理了 10,000 条请求。两组汇总未命中率相同，其余四组的绝对差在 0.02 至 0.21 个百分点之间。这次只核对总未命中率，尚未逐请求比较 C 版和 Python 版的命中结果，也没有单独测定各项实现差异对结果的影响。FIFO、LRU、S3-FIFO 的小组正式对比另行运行。
+
+在准备好输入的 Ubuntu 共享目录下执行 `bash run.sh` 可重跑。脚本输出 `configure.log`、`build.log`、三个 `cachesim-*.log` 和 `comparison.csv`。C 版对照的核心命令如下。 [作者复现指南](https://github.com/Thesys-lab/sosp23-s3fifo/blob/6bc49d9630572721b41cd08adfa982775f3cb1de/doc/AE.md)
+
+```bash
+for ratio in 0.05 0.10 0.20; do
+  ./cachesim twitter52-first10000.oracleGeneral.bin oracleGeneral S3FIFO 100,500 \
+    --ignore-obj-size 1 --warmup-sec 0 --num-thread 1 \
+    --eviction-params "fifo-size-ratio=$ratio"
+done
+```
