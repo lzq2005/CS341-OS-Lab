@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "formal_matrix_unique_rows": 48,
+  "requests_per_combination": 100000,
+  "algorithms": {
+    "FIFO": "READY",
+    "LRU": "READY",
+    "S3FIFO": "READY"
+  },
+  "hit_miss_accounting": "PASS (48/48)",
+  "trace_identity_and_regeneration": "PASS (4 workloads, all algorithms/capacities)",
+  "independent_direct_algorithm_replays": "PASS (48/48; counts also agree with algorithm counters)",
+  "source_hashes_match_current_files": true,
+  "fake_or_test_data_rows": 0,
+  "pr4_merge_tree_equals_premerge_main": true,
+  "formal_validate_run": {
+    "csv_integrity": "PASS",
+    "measurement_rows": 48,
+    "performance_evaluation": "MEASURED"
+  },
+  "standalone_smoke_validate_run": {
+    "csv_integrity": "PASS",
+    "measurement_rows": 24,
+    "performance_evaluation": "MEASURED"
+  },
+  "formal_validation_status": "COMPLETED",
+  "main_commit": "20a28b27db641af439d2d79e72403885a1c4f32f"
+}

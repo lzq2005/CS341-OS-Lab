@@ -1,0 +1,41 @@
+{
+  "FIFO": {
+    "name": "FIFO",
+    "module": "src.algorithms.fifo",
+    "class_name": "FIFO",
+    "owner": "Member 3",
+    "status": "READY",
+    "reason": "automated acceptance checks passed; not a proof of full algorithm correctness",
+    "source_sha256": "dd28dea8361b556ce034add0b561e7b7ccadc0f2abfd70e65a424ddec530dde8",
+    "checks": [
+      "interface/cold-start/capacities/isolation/invalid-capacity: PASS",
+      "known eviction sequences/capacity=1/scan: PASS"
+    ]
+  },
+  "LRU": {
+    "name": "LRU",
+    "module": "src.algorithms.lru",
+    "class_name": "LRU",
+    "owner": "Member 3",
+    "status": "READY",
+    "reason": "automated acceptance checks passed; not a proof of full algorithm correctness",
+    "source_sha256": "d40d3725728f6ff04053a2a4b85ae97bb5239b288fbe42063b386cf91e065e1f",
+    "checks": [
+      "interface/cold-start/capacities/isolation/invalid-capacity: PASS",
+      "known eviction sequences/capacity=1/scan: PASS"
+    ]
+  },
+  "S3FIFO": {
+    "name": "S3FIFO",
+    "module": "src.algorithms.s3fifo",
+    "class_name": "S3FIFO",
+    "owner": "Member 1",
+    "status": "READY",
+    "reason": "automated acceptance checks passed; not a proof of full algorithm correctness",
+    "source_sha256": "48095d1c2b6afc784dec4af7a56d6e58eee5f9b73e39ba093fe58e9ddc8362b2",
+    "checks": [
+      "interface/cold-start/capacities/isolation/invalid-capacity: PASS",
+      "S3FIFO state/ghost/promotion/frequency/bounds: PASS"
+    ]
+  }
+}
