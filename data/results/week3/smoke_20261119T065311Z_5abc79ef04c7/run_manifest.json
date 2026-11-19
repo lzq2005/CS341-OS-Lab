@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "run_id": "smoke_20261119T065311Z_5abc79ef04c7",
+  "phase": "smoke",
+  "config": {
+    "num_requests": 1000,
+    "num_keys": 100,
+    "capacities": [
+      10,
+      20
+    ],
+    "workloads": [
+      "uniform",
+      "hotspot",
+      "sequential",
+      "zipf"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "small_ratios": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "baseline_ratio": 0.1,
+    "warmup_requests": 0
+  },
+  "started_at_utc": "2026-11-19T06:53:11.862172+00:00",
+  "completed_at_utc": "2026-11-19T06:53:12.117230+00:00",
+  "python": "3.10.11",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "matplotlib": null,
+  "object_size_units": 1,
+  "new_measurements": 144,
+  "verification_replays": 144,
+  "source_sha256": {
+    "configs/week3.json": "a3154f9c9044de0668cffca27bd9cb6f04b99bb6b01dd3a8276db8bfba0dfe8e",
+    "requirements-week3.txt": "6e90436223f9975618635a62d4040a4d79340799b81fc89a373e8b39b7166854",
+    "src/week3.py": "9c68235cc3c5fb87df96ba8c4c774f1e4f925d54991fc4efe487e3a36ba6a27f",
+    "src/week3_plots.py": "c8fef091cc791d3b8e4c72d210967d5e330bf83ad4025787dcf1171ddeccaf54",
+    "src/week2.py": "cc3e42f45f709af4f22145e7885ede52200f472cafa0dac3042adfe31c468532",
+    "src/workloads.py": "d7aa6e6450389dfd71a3cd8b7bbf4bddae9eb242434131826868cec1781922f5",
+    "src/experiment.py": "09e8f4c010ee612d49ac56d84e4254ddb08ee3a0d7c6143ba76582feaa98a242",
+    "src/algorithms/s3fifo.py": "48095d1c2b6afc784dec4af7a56d6e58eee5f9b73e39ba093fe58e9ddc8362b2",
+    "src/algorithms/s3fifo_ablation.py": "9c76ebeee86e111a2d481bac5543554f38b8e835d5fadc8e5e583f47eae43f92"
+  },
+  "artifact_sha256": {
+    "ablation_results.csv": "4b201a5833d8510bb56b9e2ab33792523a38856466294e8290d5f5313cc55100",
+    "ablation_summary.csv": "3473d4606446e75546129201d43bda437bf7b084026421d602f09efe841caa5a",
+    "ablation_validation.json": "cc0f4fb14cdf3e46ef52f9ac51b9dd893d83495d276f5f2da1da102b97b00f71",
+    "parameter_results.csv": "bf4da71fd1c3539c6eaad1291fdc384a50ee226ca43562d2478c9ad05b5ddb66",
+    "parameter_summary.csv": "63e77341417b8646b295756e5065e3d85e5902a22bcc1ee642a4d41910a9d5e9",
+    "parameter_validation.json": "99d479262ef917192042f1db4564e3a57af8365148835062f4a778361c67aa4a",
+    "trace_manifest.json": "bb17c0f13193234383ccf463a755734f65e0405d8cc7ea5743e83ad8b09f7a41"
+  }
+}

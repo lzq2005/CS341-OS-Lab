@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "phase": "full",
+  "measurement_rows": 144,
+  "new_measurements": 144,
+  "reused_parameter_baselines": 0,
+  "fresh_cache_replays_verified": 144,
+  "reused_baselines_verified": 0,
+  "csv_readback": "PASS",
+  "design_coverage_and_accounting": "PASS",
+  "trace_regeneration_and_pairing": "PASS",
+  "week2_10_percent_seed_42": {
+    "status": "PASS",
+    "week2_run_id": "week2_full_20261115_pr4_20a28b2",
+    "unique_configurations_matched": 16,
+    "source_csvs": {
+      "performance_results.csv": {
+        "rows": 16,
+        "sha256": "c0664631429c0d44b164d8cbb9580fbb7f76a87a50e8bb07f1a33cd7c8d82116"
+      },
+      "cache_size_results.csv": {
+        "rows": 16,
+        "sha256": "0dacc194c1d1bf5af3bbc87bd3fe813b35483f601acde064486231d01867b434"
+      }
+    }
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "distinct_traces_by_workload": {
+    "uniform": 3,
+    "hotspot": 3,
+    "sequential": 1,
+    "zipf": 3
+  },
+  "sequential": "Three seed labels refer to one deterministic input."
+}

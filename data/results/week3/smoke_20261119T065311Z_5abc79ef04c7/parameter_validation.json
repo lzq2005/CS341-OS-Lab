@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "phase": "smoke",
+  "measurement_rows": 72,
+  "new_measurements": 72,
+  "reused_parameter_baselines": 0,
+  "fresh_cache_replays_verified": 72,
+  "reused_baselines_verified": 0,
+  "csv_readback": "PASS",
+  "design_coverage_and_accounting": "PASS",
+  "trace_regeneration_and_pairing": "PASS",
+  "week2_10_percent_seed_42": {
+    "status": "FULL_ONLY"
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "distinct_traces_by_workload": {
+    "uniform": 3,
+    "hotspot": 3,
+    "sequential": 1,
+    "zipf": 3
+  },
+  "sequential": "Three seed labels refer to one deterministic input."
+}
