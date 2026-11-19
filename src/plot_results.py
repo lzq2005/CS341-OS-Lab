@@ -154,20 +154,30 @@ def plot_vs_size(agg, out_dir, metric="miss_ratio"):
     by_wl = defaultdict(lambda: defaultdict(list))
     for (wl, alg, cap, _), (mean, std, _) in agg.items():
         by_wl[wl][alg].append((cap, mean, std))
+
     workloads = sorted(by_wl)
+
     for wl in workloads:
         fig, ax = plt.subplots(figsize=(6, 4))
         _draw_lines(ax, by_wl[wl], f"{label} vs cache size ({wl})", label)
+        if metric == "miss_ratio" and wl.lower() == "sequential":
+            ax.set_ylim(0, 1)
         fig.tight_layout()
         fig.savefig(Path(out_dir) / f"{metric}_vs_size_{wl}.png", dpi=200)
         plt.close(fig)
+
     cols = min(len(workloads), 3)
     nrows = math.ceil(len(workloads) / cols)
     fig, axes = plt.subplots(nrows, cols, figsize=(5 * cols, 3.8 * nrows), squeeze=False)
+
     for ax, wl in zip(axes.flat, workloads):
         _draw_lines(ax, by_wl[wl], f"{label} ({wl})", label)
+        if metric == "miss_ratio" and wl.lower() == "sequential":
+            ax.set_ylim(0, 1)
+
     for ax in list(axes.flat)[len(workloads):]:
         ax.axis("off")
+
     fig.tight_layout()
     fig.savefig(Path(out_dir) / f"{metric}_vs_size_all.png", dpi=200)
     plt.close(fig)
@@ -291,6 +301,17 @@ def main():
         plot_vs_size(agg, out, metric)
         plot_algorithm_bars(agg, out, a.bar_capacity, metric)
     plot_small_ratio(full_agg, out)
+
+    readme = out / "README.md"
+    readme.write_text(
+        "# Week 2 Experiment Results\n\n"
+        "Note: These results are from a single-seed experiment (seed=42). "
+        "The standard deviation reported in summary_results.csv is 0.0 "
+        "because only one seed was used; it does not indicate that there "
+        "is no variation across independent random seeds.\n",
+        encoding="utf-8",
+    )
+
     print("figures saved in", out)
     return 0
 
