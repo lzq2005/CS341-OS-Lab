@@ -79,18 +79,21 @@ workloads or interpreted as a statistical comparison across seeds.
 ### 2.1 Week 2 figure captions and artifact paths
 
 **Figure 1. Algorithm comparison by hit ratio.** Hit-ratio comparison of
-FIFO, LRU, and S3-FIFO across the evaluated synthetic workloads and
-cache capacities.\
+FIFO, LRU, and S3-FIFO at a fixed cache capacity of 1,000 across the
+evaluated synthetic workloads. The chart compares algorithms at this
+specific capacity rather than aggregating across all capacities.\
 `figures/week2_full_20261115/algorithm_comparison_hit_ratio.png`
 
 **Figure 2. Algorithm comparison by miss ratio.** Miss-ratio comparison
-of FIFO, LRU, and S3-FIFO across the evaluated synthetic workloads and
-cache capacities.\
+of FIFO, LRU, and S3-FIFO at a fixed cache capacity of 1,000 across the
+evaluated synthetic workloads. The chart compares algorithms at this
+specific capacity rather than aggregating across all capacities.\
 `figures/week2_full_20261115/algorithm_comparison_miss_ratio.png`
 
-**Figure 3. Hit ratio versus cache capacity for all workloads.**
-Aggregate hit-ratio view across the evaluated workload set and cache
-capacities.\
+**Figure 3. Hit ratio versus cache capacity across four workloads.**
+Four separate panels show hit ratio versus cache capacity for Uniform,
+Hotspot, Sequential, and Zipf workloads. Each panel represents one
+workload rather than an aggregate statistic across workloads.\
 `figures/week2_full_20261115/hit_ratio_vs_size_all.png`
 
 **Figure 4. Hit ratio versus cache capacity for Hotspot.** Hit-ratio
@@ -111,9 +114,10 @@ response to increasing cache capacity under the Zipf workload with
 exponent 1.0.\
 `figures/week2_full_20261115/hit_ratio_vs_size_zipf.png`
 
-**Figure 8. Miss ratio versus cache capacity for all workloads.**
-Aggregate miss-ratio view across the evaluated workload set and cache
-capacities.\
+**Figure 8. Miss ratio versus cache capacity across four workloads.**
+Four separate panels show miss ratio versus cache capacity for Uniform,
+Hotspot, Sequential, and Zipf workloads. Each panel represents one
+workload rather than an aggregate statistic across workloads.\
 `figures/week2_full_20261115/miss_ratio_vs_size_all.png`
 
 **Figure 9. Miss ratio versus cache capacity for Hotspot.** Miss-ratio
@@ -285,10 +289,11 @@ protection.** Paired miss-ratio comparison after changing Main eviction
 to oldest-first regardless of frequency.\
 `data/results/week3/full_20261119T065312Z_d0838de2ebbd/figures/ablation_without_main_frequency_protection.png`
 
-**Figure 20. Ablation effects across workloads and capacities.** Paired
-miss-ratio changes for the three ablation variants, summarized across
-workload and capacity conditions.\
-`data/results/week3/full_20261119T065312Z_d0838de2ebbd/figures/ablation_workload_comparison.png`
+**Figure 20. Ablation effects across workloads and capacities.** The
+figure reports Variant − Original miss-ratio differences for the three
+ablation variants, measured in percentage points (pp). Positive values
+indicate a higher miss ratio and therefore performance degradation;
+negative values indicate an improvement.\
 
 ## 5. Limitations and Interpretation
 
