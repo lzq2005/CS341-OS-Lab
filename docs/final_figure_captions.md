@@ -7,20 +7,22 @@ experiments.
 ## Week 2 --- Baseline algorithm comparison
 
 **Figure 1. Hit ratio comparison across cache algorithms.**\
-Hit ratios of FIFO, LRU, and S3-FIFO across the evaluated synthetic
-workloads and cache capacities. The results summarize the measured
-baseline configurations in the Week 2 full run.
+Hit ratios of FIFO, LRU, and S3-FIFO at a fixed cache capacity of 1,000
+across the evaluated synthetic workloads. The chart compares the
+algorithms at this specific capacity rather than aggregating results
+across all cache capacities.
 
 **Figure 2. Miss ratio comparison across cache algorithms.**\
-Miss ratios of FIFO, LRU, and S3-FIFO across the evaluated synthetic
-workloads and cache capacities. Lower values indicate fewer cache
-misses.
+Miss ratios of FIFO, LRU, and S3-FIFO at a fixed cache capacity of 1,000
+across the evaluated synthetic workloads. Lower values indicate fewer
+cache misses. The chart compares the algorithms at this specific
+capacity rather than aggregating results across all cache capacities.
 
-**Figure 3. Hit ratio versus cache capacity under the aggregate workload
-view.**\
-Hit ratio as cache capacity increases, with results aggregated across
-the evaluated workload set. This view highlights the overall capacity
-trend while retaining the workload mix used in the experiment.
+**Figure 3. Hit ratio versus cache capacity across four workloads.**\
+The four panels show hit ratio versus cache capacity separately for
+Uniform, Hotspot, Sequential, and Zipf workloads. Each panel represents
+one workload; the figure does not report an average aggregated across
+different workloads.
 
 **Figure 4. Hit ratio versus cache capacity for the Hotspot workload.**\
 Hit ratio of each algorithm at the tested capacities under the Hotspot
@@ -41,11 +43,11 @@ distributed requests over the configured key space.
 Hit ratio of each algorithm at the tested capacities under the Zipf
 workload, which assigns higher request probability to more popular keys.
 
-**Figure 8. Miss ratio versus cache capacity under the aggregate
-workload view.**\
-Miss ratio as cache capacity increases, with results aggregated across
-the evaluated workload set. Lower values indicate better hit/miss
-performance.
+**Figure 8. Miss ratio versus cache capacity across four workloads.**\
+The four panels show miss ratio versus cache capacity separately for
+Uniform, Hotspot, Sequential, and Zipf workloads. Each panel represents
+one workload; the figure does not report an average aggregated across
+different workloads. Lower values indicate fewer cache misses.
 
 **Figure 9. Miss ratio versus cache capacity for the Hotspot
 workload.**\
@@ -106,11 +108,12 @@ than following one universal setting.
 
 ## Week 3 --- Ablation study
 
-**Figure 17. Ablation without Ghost history.**\
-Miss-ratio impact of disabling Ghost history while retaining the other
-S3-FIFO mechanisms. The effect varies by workload and capacity; in
-particular, the Hotspot result at capacity 2,000 is an exception to the
-general degradation observed in several other conditions.
+**Figure 17. Ablation without Ghost history and admission.**\
+Miss-ratio impact of removing both Ghost history records and
+Ghost-to-Main admission while retaining the other S3-FIFO mechanisms.
+The effect varies by workload and capacity; in particular, the Hotspot
+result at capacity 2,000 is an exception to the general degradation
+observed in several other conditions.
 
 **Figure 18. Ablation without Small-to-Main promotion.**\
 Miss-ratio impact of removing frequency-based promotion from the Small
@@ -122,10 +125,11 @@ Miss-ratio impact of removing frequency protection from Main Queue
 eviction. This ablation produces substantial degradation for Zipf and
 for Hotspot at larger capacities in the reported experiments.
 
-**Figure 20. Ablation comparison across workloads.**\
-Comparison of the three ablation variants across the evaluated
-workloads. The results indicate that the contribution of each mechanism
-depends on workload characteristics and cache capacity.
+**Figure 20. Miss-ratio differences between ablation variants and original S3-FIFO.**\
+The figure reports Variant − Original miss-ratio differences across
+workloads and capacities, measured in percentage points (pp). Positive
+values indicate a higher miss ratio and therefore performance
+degradation; negative values indicate an improvement.
 
 **Week 3 data and interpretation note.**\
 The Week 3 full run is `full_20261119T065312Z_d0838de2ebbd`. The
