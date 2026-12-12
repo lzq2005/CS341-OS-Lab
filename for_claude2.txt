@@ -1,0 +1,617 @@
+===== docs\week2_integration.md ===== 
+# Week 2 算法接入与 Member 3 数据交接
+
+## 当前交付边界
+
+检查时 `src/algorithms/` 仅有 `__init__.py`。没有编写、下载或替代 Member 1/3 的正式算法。
+`src/algorithm_registry.py` 只发现以下三个项目内模块，不会搜索或使用测试替身：
+
+| 名称 | 模块与类 | 负责人 | 当前状态 |
+| --- | --- | --- | --- |
+| FIFO | `src.algorithms.fifo.FIFO` | Member 3 | PENDING：文件缺失 |
+| LRU | `src.algorithms.lru.LRU` | Member 3 | PENDING：文件缺失 |
+| S3FIFO | `src.algorithms.s3fifo.S3FIFO` | Member 1 | PENDING：文件缺失 |
+
+注册状态包括：缺失 `PENDING`、导入异常 `ERROR`、尚未充分验证 `UNVALIDATED`、
+行为不符 `INVALID`、验收检查通过 `READY`。只有 READY 的算法可进入正式结果。
+同名类必须定义在对应成员模块中，不能直接重导出 FakeCache 等测试类冒充实现。
+自动检查不是完整算法正确性的证明；Member 1/3 仍需提交算法专项测试与实现说明。
+
+## 适配现有实现
+
+默认按统一签名直接构造；接口不同则在 `src/algorithm_adapters.py` 的 `BUILDERS` 中
+登记兼容构造函数，签名为 `(implementation_class, capacity, small_ratio) -> cache`。
+无需改写成员算法。非 S3FIFO 的构造函数忽略 small_ratio。
+
+如果成员方法名不同或 bool 语义为 True=Miss，可显式使用
+`AccessAdapter(backend, capacity=capacity, method="成员方法名", true_means_hit=False)`。
+S3FIFO 适配器另传 `small_ratio`。只有明确约定后才反转 bool，不从对象存在、计数器或 truthy 值猜测命中。
+适配后的对象通过 `.backend` 保留原实现，供只读状态检查使用。
+
+工厂的容量在每个实验组合内部绑定；每次重复运行重新构造算法，不复用状态。
+算法参数（例如 small_ratio）必须与真实构造参数相符。
+
+## 验收检查
+
+共有检查包含 bool 返回类型、冷缓存、重复访问、独立实例、容量 2/10/100/500/1000/2000、
+非法容量处理。FIFO/LRU 检查已知序列：capacity=2、请求 `[0,1,0,2,0]`，
+FIFO 预期 `[False,False,True,False,False]`，LRU 最后一项预期 True；另检查 capacity=1 与循环扫描。
+这些预期是测试断言，没有实现第二份 FIFO/LRU 算法。
+
+S3FIFO 需要只读 `debug_state()`，或者在 `SNAPSHOTS["S3FIFO"]` 中提供 `(cache) -> dict` 的检查钩子。
+钩子可在适配层读取成员已有字段，不能改变队列、频率或准入规则。状态格式：
+
+```python
+{
+    "small": [...],          # Small 中的对象 ID
+    "main": [...],           # Main 中的对象 ID
+    "ghost": [...],          # Ghost 中的 ID，不是 resident 数据
+    "frequencies": {id: freq, ...},  # 正好覆盖 Small + Main
+    "small_capacity": 10,    # 目标大小，以 capacity=100 为例
+    "main_capacity": 90,
+}
+```
+
+若没有可核验状态，算法保留 UNVALIDATED，不会仅凭 bool 返回值被认证为 READY。
+检查包括：空队列、resident 总量不超 capacity、Ghost 与 resident ID 不交叠、Ghost 上限、
+目标容量取整、计数器 0–3、冷准入 freq=0、命中不立即晋升、freq>1 时驱逐晋升并清零、
+freq=1 时快速降级到 Ghost、Ghost 访问为 Miss 并进入 Main、后续 Main 命中及压力序列的状态不变量。
+尚未有成员实现，因此上述三个真实算法验收测试目前**跳过**，不能声称已经通过。
+Main 的完整再插入顺序、并发与所有极端情况仍需 Member 1 的专项测试和代码审查，自动门禁不替代这些工作。
+
+## 论文与官方源码的核对记录
+
+语义基准为[论文 Algorithm 1 / §4.1](https://jasony.me/publication/sosp23-s3fifo.pdf)：
+Ghost 不驻留数据，Small 驱逐时依据 freq>1 晋升，计数器上限为 3，Main 再插入时递减。
+Small/Main 的 10%/90% 是目标，冷启动 Small 可以借用空闲容量，不宜强行逐次断言 Small 长度不超过 10%。
+检查总 resident 数量和目标容量，不能将 Ghost ID 加到数据容量中。
+
+已阅读[官方快照 S3FIFO.c](https://github.com/Thesys-lab/sosp23-s3fifo/blob/main/libCacheSim/libCacheSim/cache/eviction/S3FIFO.c)。
+它在命中路径直接累加频率，在 Main 再插入时使用 `MIN(freq, 3) - 1`；
+插入路径的 `obj->S3FIFO.freq == 0` 是比较表达式，疑似笔误，不应机械抄写。
+未编译该 C 快照，未将其当作本项目已接入算法。Member 1 应明确以论文语义为基准并记录与快照的差异。
+
+## 运行命令与退出语义
+
+从项目根目录执行：
+
+```powershell
+py -3.10 -B -m unittest discover -s tests -v
+py -3.10 -B -m src.week2 --phase smoke --run-id my_smoke_run --require-all
+py -3.10 -B -m src.week2 --phase full --run-id my_full_run --require-all
+py -3.10 -B -m src.week2 --validate-run data/results/week2/my_full_run
+```
+
+默认配置为 `configs/week2.json`，可用 `--config` 指定经过验证的配置。
+Full 自动先执行 Smoke，Smoke 的缓存不会带入 Full。运行标识可以省略，默认生成 UTC 时间与随机后缀。
+显式 run_id 必须是安全目录名，同名目录已存在即拒绝，不覆盖或悄悄追加。
+
+默认命令退出 0 只表示可执行工作和记录已完成，是否有真实测量必须看 `validation.json`。
+`--require-all` 在任一算法不是 READY 时退出 2，仍保留诊断记录；导入或运行错误不会伪装成成功性能结果。
+运行时异常写入 `failure.json` 并抛出；未生成最终 validation 的目录视为未完成。
+
+## Member 3 的统一 CSV
+
+每次运行保存在 `data/results/week2/<run_id>/`。`performance_results.csv` 与
+`cache_size_results.csv` 使用相同 19 列，后者只是按 workload/algorithm/数值 capacity 排序的同一份测量，
+不是额外实验或平均值，禁止将二者拼接后重复计数。
+
+```text
+run_id,phase,workload,algorithm,seed,num_requests,num_keys,capacity,small_ratio,hits,misses,hit_ratio,miss_ratio,miss_ratio_reduction_vs_fifo,trace_sha256,workload_params,algorithm_params,is_test_data,reproducibility_verified
+```
+
+- 四种 workload：`uniform`、`hotspot`、`sequential`、`zipf`。
+- algorithm：`FIFO`、`LRU`、`S3FIFO`。S3FIFO 的 small_ratio 固定 0.10，其余为空。
+- seed 是实验配置标签，均为 42；Sequential 不使用随机数，以 `workload_params.uses_seed=false` 明确标记。
+  这与 Week 1 演示中 Sequential 的空 seed 不同，读取不同阶段时不要混用。
+- 所有比例均为 0–1，若图表展示百分数需乘 100 并标注 `%`。
+- reduction 只填写 S3FIFO 行，并且存在同 workload/capacity 的 FIFO 且 FIFO_MR>0。
+  缺失 baseline、FIFO_MR=0 或其他算法行均为空，不补成 0。
+- ordinary reduction = `(FIFO_MR-S3FIFO_MR)/FIFO_MR`，可能小于 -1。
+  **不是论文 Fig. 6 指标**。论文对退步的归一化分母使用算法自己的 MR，见[论文 §5.1](https://jasony.me/publication/sosp23-s3fifo.pdf)。
+  本周不制作同口径图，不实现或声称使用该完整绘图指标。
+- `reproducibility_verified=True` 表示两次全新实例的完整计数结果相同；CSV 只保留一次结果，不把重复检查当独立样本。
+- `is_test_data=False` 才是正式测量候选，同时需算法 READY、CSV 验证通过。测试替身只在临时目录中以 True 验证管线。
+- Header-only CSV 表示没有测量，不能画为零命中率；PENDING 信息在 `experiment_plan.csv` 中，没有假造的 hits/misses。
+
+## 后续绘图需求（由 Member 3 实现）
+
+1. Hit Ratio vs Cache Size：每个 workload 单独面板，x 为对象容量，y 为 hit_ratio，各算法一条线。
+2. Miss Ratio vs Cache Size：同一分组使用 miss_ratio，不混入 Week 1 FakeCache 或 Smoke。
+3. Different Algorithms under Different Workloads：固定 capacity 比较各算法，明确 workload、种子、请求数和样本范围。
+
+正式绘图前运行 `--validate-run`；筛选 phase=full、is_test_data=False，确认每组 trace_sha256 相同。
+没有实际行、缺少算法或 baseline 时在图注说明，不插值补造。图表只解释 Python 合成 workload，
+不能用于声称完成 Official Trace Replication 或 Native Multithreaded Throughput Evaluation。
+===== src\algorithm_validation.py ===== 
+"""Acceptance checks, not replacement cache implementations.
+
+S3FIFO requires a read-only state hook; opaque implementations remain blocked.
+Paper Algorithm 1 is the semantic reference; project queue rounding is separate.
+"""
+
+import math
+from src import algorithm_adapters
+
+
+def _require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def _access(cache, key):
+    result = cache.access(key)
+    _require(type(result) is bool, "access must return an actual bool")
+    return result
+
+
+def _state(cache, name="S3FIFO"):
+    hook = algorithm_adapters.SNAPSHOTS.get(name)
+    if hook:
+        state = hook(cache)
+    elif callable(getattr(cache, "debug_state", None)):
+        state = cache.debug_state()
+    else:
+        raise RuntimeError("read-only S3FIFO snapshot hook required; see docs/week2_integration.md")
+    small, main, ghost = (set(state[key]) for key in ("small", "main", "ghost"))
+    _require(not small & main and not ghost & (small | main), "queues must have distinct IDs")
+    _require(len(small) + len(main) <= cache.capacity, "resident count exceeds capacity")
+    expected_small = max(1, min(cache.capacity - 1, math.floor(cache.capacity * cache.small_ratio)))
+    _require(state["small_capacity"] == expected_small, "incorrect small target/rounding")
+    _require(state["main_capacity"] == cache.capacity - expected_small, "incorrect main target")
+    _require(len(ghost) <= state["main_capacity"], "Ghost IDs exceed the documented bound")
+    frequencies = state["frequencies"]
+    _require(set(frequencies) == small | main, "frequency keys must describe exactly resident objects")
+    _require(all(type(freq) is int and 0 <= freq <= 3 for freq in frequencies.values()),
+             "resident frequency must be capped to [0, 3]")
+    return state, small, main, ghost
+
+
+def _common(registration):
+    first, second = registration.create(20), registration.create(20)
+    _require(first is not second, "constructor reused a singleton")
+    _require([_access(first, 0), _access(first, 0), _access(second, 0)] == [False, True, False],
+             "cold start/repeated access/state isolation failed")
+    for capacity in (2, 10, 100, 500, 1000, 2000):
+        cache = registration.create(capacity)
+        _require(_access(cache, 1) is False, "new cache must be empty")
+    for capacity, exception in ((0, ValueError), (-1, ValueError), (True, TypeError), (1.5, TypeError)):
+        try:
+            registration.create(capacity)
+        except exception:
+            continue
+        raise AssertionError(f"invalid capacity {capacity!r} was not rejected correctly")
+
+
+def _known_fifo_lru(registration):
+    cache = registration.create(2)
+    expected = [False, False, True, False, registration.name == "LRU"]
+    _require([_access(cache, key) for key in (0, 1, 0, 2, 0)] == expected,
+             "known FIFO/LRU eviction sequence failed")
+    cache = registration.create(1)
+    _require([_access(cache, key) for key in (0, 0, 1, 0)] == [False, True, False, False],
+             "capacity=1 failed")
+    cache = registration.create(2)
+    _require(all(not _access(cache, key) for key in list(range(5)) * 3),
+             "cyclic scan larger than capacity must miss for FIFO/LRU")
+
+
+def _s3fifo(registration):
+    cache = registration.create(20, 0.10)
+    _, small, main, ghost = _state(cache)
+    _require(not small | main | ghost, "new S3FIFO state must be empty")
+    # Admission frequency zero; one hit must not trigger eager promotion.
+    _require(_access(cache, 0) is False, "cold request must miss")
+    state, small, main, _ = _state(cache)
+    _require(0 in small and state["frequencies"][0] == 0, "cold admission must enter S with freq=0")
+    _require(_access(cache, 0) is True, "resident request must hit")
+    state, small, main, _ = _state(cache)
+    _require(0 in small and 0 not in main and state["frequencies"][0] == 1,
+             "hits must update frequency without eager S-to-M promotion")
+    for _ in range(10):
+        _require(_access(cache, 0), "repeated resident access must hit")
+    state, _, _, _ = _state(cache)
+    _require(state["frequencies"][0] == 3, "counter saturation must be 3")
+    promoted = False
+    for key in range(1, 81):
+        _access(cache, key)
+        state, _, main, _ = _state(cache)
+        if 0 in main:
+            _require(state["frequencies"][0] == 0, "S-to-M move must reset access bits")
+            promoted = True
+            break
+    _require(promoted, "reused S object was not promoted during eviction")
+
+    # Exactly one hit (freq=1) is insufficient for promotion in Algorithm 1.
+    cache = registration.create(20)
+    _access(cache, 0)
+    _access(cache, 0)
+    found_ghost = False
+    for key in range(1, 81):
+        _access(cache, key)
+        _, _, main, ghost = _state(cache)
+        _require(0 not in main, "freq=1 S object incorrectly promoted; paper threshold is >1")
+        if 0 in ghost:
+            found_ghost = True
+            break
+    _require(found_ghost, "quick demotion did not record the object ID in Ghost")
+    _require(_access(cache, 0) is False, "Ghost Hit must count as a cache miss")
+    _, _, main, ghost = _state(cache)
+    _require(0 in main and 0 not in ghost, "Ghost request must enter M and leave G")
+    _require(_access(cache, 0) is True, "resident M access must hit")
+    # Exercise eviction/reinsertion and assert state invariants after every access.
+    for key in list(range(100)) * 3:
+        _access(cache, key)
+        _state(cache)
+    tiny = registration.create(2)
+    for key in list(range(8)) * 2:
+        _access(tiny, key)
+        _state(tiny)
+
+
+def validate_registration(registration):
+    if registration.implementation is None:
+        return registration
+    registration.checks = []
+    try:
+        _common(registration)
+        registration.checks.append("interface/cold-start/capacities/isolation/invalid-capacity: PASS")
+        if registration.name == "S3FIFO":
+            _s3fifo(registration)
+            registration.checks.append("S3FIFO state/ghost/promotion/frequency/bounds: PASS")
+        else:
+            _known_fifo_lru(registration)
+            registration.checks.append("known eviction sequences/capacity=1/scan: PASS")
+    except Exception as error:
+        registration.status = "UNVALIDATED" if isinstance(error, RuntimeError) else "INVALID"
+        registration.reason = f"{type(error).__name__}: {error}"
+        return registration
+    registration.status = "READY"
+    registration.reason = "automated acceptance checks passed; not a proof of full algorithm correctness"
+    return registration
+===== src\week2.py ===== 
+"""Reproducible Week 2 sweep. Missing algorithms produce plans, not measurements."""
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import platform
+import re
+import sys
+from dataclasses import asdict
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+
+from src.algorithm_registry import discover_algorithms
+from src.algorithm_validation import validate_registration
+from src.experiment import PROJECT_ROOT, compare_algorithms
+from src.workloads import (
+    _validate_counts, _validate_seed, generate_uniform_requests,
+    generate_hotspot_requests, generate_sequential_requests, generate_zipf_requests,
+)
+
+DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "week2.json"
+OUTPUT_ROOT = PROJECT_ROOT / "data" / "results" / "week2"
+WORKLOADS = ("uniform", "hotspot", "sequential", "zipf")
+COLUMNS = (
+    "run_id", "phase", "workload", "algorithm", "seed", "num_requests", "num_keys",
+    "capacity", "small_ratio", "hits", "misses", "hit_ratio", "miss_ratio",
+    "miss_ratio_reduction_vs_fifo", "trace_sha256", "workload_params",
+    "algorithm_params", "is_test_data", "reproducibility_verified",
+)
+PLAN_COLUMNS = ("workload", "algorithm", "seed", "num_requests", "num_keys",
+                "capacity", "small_ratio", "status", "reason")
+
+
+def load_config(path=DEFAULT_CONFIG):
+    config = json.loads(Path(path).read_text(encoding="utf-8"))
+    return validate_config(config)
+
+
+def validate_config(config):
+    for scale in (config, config["smoke"]):
+        _validate_counts(scale["num_requests"], scale["num_keys"])
+        if scale["num_requests"] == 0:
+            raise ValueError("Week 2 requires nonempty traces")
+        capacities = scale["capacities"]
+        if not isinstance(capacities, list) or not capacities or len(set(capacities)) != len(capacities):
+            raise ValueError("capacities must be a nonempty unique list")
+        for capacity in capacities:
+            _validate_counts(0, capacity)
+            if capacity < 2:
+                raise ValueError("Week 2 sweep capacities must be at least 2")
+    _validate_seed(config["seed"])
+    if config["seed"] is None:
+        raise ValueError("Week 2 requires an explicit reproducible seed")
+    if config["small_ratio"] != 0.10:
+        raise ValueError("Week 2 fixes small_ratio=0.10; no Week 3 parameter sweep")
+    if (not isinstance(config["workloads"], list) or not config["workloads"]
+            or len(set(config["workloads"])) != len(config["workloads"])
+            or any(name not in WORKLOADS for name in config["workloads"])):
+        raise ValueError("unsupported or duplicate workload")
+    if config["warmup_requests"] != 0:
+        raise ValueError("this protocol uses cold-cache evaluation without warmup")
+    if config["scope"] != "Synthetic Workload Evaluation":
+        raise ValueError("only synthetic evaluation is supported")
+    return config
+
+
+def generate_trace(name, count, keys, seed):
+    if name == "uniform":
+        return tuple(generate_uniform_requests(count, keys, seed=seed)), {}
+    if name == "hotspot":
+        params = {"hot_fraction": 0.2, "hot_probability": 0.8}
+        return tuple(generate_hotspot_requests(count, keys, seed=seed, **params)), params
+    if name == "sequential":
+        return tuple(generate_sequential_requests(count, keys)), {"start": 0, "uses_seed": False}
+    if name == "zipf":
+        return tuple(generate_zipf_requests(count, keys, seed=seed, alpha=1.0)), {"alpha": 1.0}
+    raise ValueError(f"unsupported workload: {name}")
+
+
+def trace_digest(trace):
+    return hashlib.sha256(json.dumps(trace, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def miss_ratio_reduction(fifo_mr, s3fifo_mr):
+    """Ordinary signed relative reduction, NOT the paper Fig. 6 metric."""
+    for value in (fifo_mr, s3fifo_mr):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError("miss ratios must be real numbers")
+        if not math.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError("miss ratios must be finite and within [0, 1]")
+    return (fifo_mr - s3fifo_mr) / fifo_mr if fifo_mr > 0 else None
+
+
+def _write_json(path, value):
+    with path.open("x", encoding="utf-8") as handle:
+        json.dump(value, handle, indent=2, ensure_ascii=False, allow_nan=False)
+        handle.write("\n")
+
+
+def _write_csv(path, rows, columns=COLUMNS):
+    with path.open("x", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _run_scale(config, phase, registrations, run_id, test_mode):
+    scale = config["smoke"] if phase == "smoke" else config
+    rows, plans, manifests = [], [], []
+    ready = {name: entry for name, entry in registrations.items() if entry.status == "READY"}
+    for name in config["workloads"]:
+        trace, params = generate_trace(name, scale["num_requests"], scale["num_keys"], config["seed"])
+        repeated, _ = generate_trace(name, scale["num_requests"], scale["num_keys"], config["seed"])
+        if trace != repeated:
+            raise RuntimeError(f"{name} trace did not reproduce")
+        digest = trace_digest(trace)
+        if len(trace) != scale["num_requests"] or any(not 0 <= key < scale["num_keys"] for key in trace):
+            raise RuntimeError(f"invalid generated trace: {name}")
+        manifests.append({
+            "phase": phase, "workload": name, "seed": config["seed"],
+            "num_requests": len(trace), "num_keys": scale["num_keys"],
+            "parameters": params, "trace_sha256": digest, "reproducibility_verified": True,
+            "observed_unique_keys": len(set(trace)), "first_10": list(trace[:10]),
+        })
+        for capacity in scale["capacities"]:
+            for algorithm, entry in registrations.items():
+                plans.append(dict(
+                    workload=name, algorithm=algorithm, seed=config["seed"],
+                    num_requests=len(trace), num_keys=scale["num_keys"], capacity=capacity,
+                    small_ratio=config["small_ratio"] if algorithm == "S3FIFO" else "",
+                    status="COMPLETED" if entry.status == "READY" else entry.status,
+                    reason=entry.reason,
+                ))
+            if not ready:
+                continue
+            # Factories bind capacities here, not once at import time.
+            arguments = dict(
+                workload=name, seed=config["seed"], capacity=capacity,
+                num_keys=scale["num_keys"], workload_params=params,
+                algorithm_params={algorithm: {"small_ratio": config["small_ratio"]}
+                                  for algorithm in ready if algorithm == "S3FIFO"},
+                is_test_data=test_mode,
+            )
+            factories = {algorithm: entry.factory(capacity, config["small_ratio"])
+                         for algorithm, entry in ready.items()}
+            first = compare_algorithms(factories, trace, **arguments)
+            second = compare_algorithms(factories, trace, **arguments)
+            if first != second:
+                raise RuntimeError("cache results did not reproduce on fresh instances")
+            fifo = next((result for result in first if result.algorithm == "FIFO"), None)
+            for result in first:
+                if result.trace_sha256 != digest:
+                    raise RuntimeError("algorithm was not evaluated on the declared trace")
+                reduction = None
+                if result.algorithm == "S3FIFO" and fifo:
+                    reduction = miss_ratio_reduction(fifo.miss_ratio, result.miss_ratio)
+                row = asdict(result)
+                row.update(run_id=run_id, phase=phase,
+                           small_ratio=config["small_ratio"] if result.algorithm == "S3FIFO" else "",
+                           miss_ratio_reduction_vs_fifo="" if reduction is None else reduction,
+                           reproducibility_verified=True)
+                rows.append(row)
+    return rows, plans, manifests
+
+
+def validate_rows(rows, plans, manifests, *, run_id, phase, test_mode=False):
+    """Validate completeness, arithmetic, metadata and per-workload trace identity."""
+    expected = {(item["workload"], item["algorithm"], int(item["capacity"])): item
+                for item in plans if item["status"] == "COMPLETED"}
+    traces = {item["workload"]: item for item in manifests if item["phase"] == phase}
+    seen = set()
+    keyed = {}
+    for row in rows:
+        key = (row["workload"], row["algorithm"], int(row["capacity"]))
+        if key in seen or key not in expected:
+            raise ValueError("unexpected or duplicate result row")
+        seen.add(key)
+        keyed[key] = row
+        plan = expected[key]
+        for field in ("seed", "capacity", "num_keys", "num_requests", "small_ratio"):
+            if str(row[field]) != str(plan[field]):
+                raise ValueError(f"result metadata differs from plan: {field}")
+        if row["run_id"] != run_id or row["phase"] != phase:
+            raise ValueError("run/phase metadata mismatch")
+        if str(row["is_test_data"]) != str(test_mode):
+            raise ValueError("test/official data marker mismatch")
+        if str(row["reproducibility_verified"]) != "True":
+            raise ValueError("cache reproducibility was not verified")
+        trace = traces[row["workload"]]
+        if row["trace_sha256"] != trace["trace_sha256"] or not trace["reproducibility_verified"]:
+            raise ValueError("unverified or unequal trace digest")
+        if json.loads(row["workload_params"]) != trace["parameters"]:
+            raise ValueError("workload parameters differ from trace manifest")
+        algorithm_params = json.loads(row["algorithm_params"])
+        if row["algorithm"] == "S3FIFO" and algorithm_params.get("small_ratio") != float(row["small_ratio"]):
+            raise ValueError("S3FIFO parameter metadata mismatch")
+        count, hits, misses = (int(row[field]) for field in ("num_requests", "hits", "misses"))
+        hr, mr = float(row["hit_ratio"]), float(row["miss_ratio"])
+        if count <= 0 or hits < 0 or misses < 0 or hits + misses != count:
+            raise ValueError("hit/miss accounting mismatch")
+        if not all(math.isfinite(value) and 0 <= value <= 1 for value in (hr, mr)):
+            raise ValueError("invalid ratio")
+        if not (math.isclose(hr + mr, 1.0, abs_tol=1e-12)
+                and math.isclose(hr, hits / count, abs_tol=1e-12)
+                and math.isclose(mr, misses / count, abs_tol=1e-12)):
+            raise ValueError("ratio arithmetic mismatch")
+    if seen != set(expected):
+        raise ValueError("missing completed result rows")
+    for (workload, algorithm, capacity), row in keyed.items():
+        fifo = keyed.get((workload, "FIFO", capacity))
+        reduction = row["miss_ratio_reduction_vs_fifo"]
+        wanted = (miss_ratio_reduction(float(fifo["miss_ratio"]), float(row["miss_ratio"]))
+                  if algorithm == "S3FIFO" and fifo else None)
+        if wanted is None:
+            if reduction != "":
+                raise ValueError("reduction must be empty without a positive FIFO baseline")
+        elif reduction == "" or not math.isclose(float(reduction), wanted, abs_tol=1e-12):
+            raise ValueError("incorrect ordinary miss ratio reduction")
+    return {"csv_integrity": "PASS", "measurement_rows": len(rows),
+            "performance_evaluation": "PENDING" if not rows else "MEASURED"}
+
+
+def _environment():
+    return (f"Python: {sys.version}\nExecutable: {sys.executable}\nPlatform: {platform.platform()}\n"
+            f"Machine: {platform.machine()}\nDependencies: Python standard library only\n"
+            "Scope: single-process Python synthetic cache simulation\n"
+            "No native multithreaded throughput measurement; no 6x speedup claim.\n")
+
+
+def run_suite(config, *, phase="full", output_root=OUTPUT_ROOT, run_id=None, test_mode=False):
+    validate_config(config)
+    if phase not in ("smoke", "full"):
+        raise ValueError("phase must be smoke or full")
+    run_id = run_id or (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + uuid4().hex[:8])
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", run_id):
+        raise ValueError("run_id must be a safe directory name")
+    directory = Path(output_root) / run_id
+    directory.mkdir(parents=True, exist_ok=False)
+    _write_json(directory / "experiment_config.json", dict(
+        config=config, run_id=run_id, phase=phase, is_test_data=test_mode,
+        stage_label="Week 2 (planned 2026/11/16-11/22)",
+        started_at_utc=datetime.now(timezone.utc).isoformat(),
+        repetitions=2, scale_changes="Smoke only; full configuration unchanged",
+    ))
+    (directory / "environment_info.txt").write_text(_environment(), encoding="utf-8")
+    source_hashes = {str(path.relative_to(PROJECT_ROOT)).replace("\\", "/"):
+                     hashlib.sha256(path.read_bytes()).hexdigest()
+                     for folder in ("src", "configs") for path in sorted((PROJECT_ROOT / folder).rglob("*"))
+                     if path.is_file() and path.suffix in (".py", ".json")}
+    _write_json(directory / "source_hashes.json", source_hashes)
+    try:
+        registrations = discover_algorithms()
+        for entry in registrations.values():
+            validate_registration(entry)
+        _write_json(directory / "algorithm_status.json", {name: entry.record() for name, entry in registrations.items()})
+        # Every full run first exercises the smoke matrix with fresh caches.
+        smoke_rows, smoke_plans, manifests = _run_scale(config, "smoke", registrations, run_id, test_mode)
+        validate_rows(smoke_rows, smoke_plans, manifests, run_id=run_id, phase="smoke", test_mode=test_mode)
+        if phase == "full":
+            rows, plans, full_manifests = _run_scale(config, "full", registrations, run_id, test_mode)
+            manifests.extend(full_manifests)
+        else:
+            rows, plans = smoke_rows, smoke_plans
+        validation = validate_rows(rows, plans, manifests, run_id=run_id, phase=phase, test_mode=test_mode)
+        _write_json(directory / "trace_manifest.json", manifests)
+        _write_csv(directory / "smoke_results.csv", smoke_rows)
+        _write_csv(directory / "smoke_plan.csv", smoke_plans, PLAN_COLUMNS)
+        _write_csv(directory / "performance_results.csv", rows)
+        _write_csv(directory / "cache_size_results.csv", sorted(
+            rows, key=lambda row: (row["workload"], row["algorithm"], row["capacity"])))
+        _write_csv(directory / "experiment_plan.csv", plans, PLAN_COLUMNS)
+        validation.update(
+            status="COMPLETED" if all(entry.status == "READY" for entry in registrations.values()) else "PENDING",
+            planned_measurements=len(plans),
+            pending_measurements=sum(item["status"] != "COMPLETED" for item in plans),
+            smoke_measurements=len(smoke_rows), trace_reproducibility="PASS",
+            completed_at_utc=datetime.now(timezone.utc).isoformat(),
+        )
+        _write_json(directory / "validation.json", validation)
+        _write_json(directory / "artifact_hashes.json", {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted(directory.iterdir()) if path.is_file()
+        })
+        return directory, validation
+    except Exception as error:
+        _write_json(directory / "failure.json", {"status": "ERROR", "reason": f"{type(error).__name__}: {error}"})
+        raise
+
+
+def validate_run(directory):
+    directory = Path(directory)
+    hashes = json.loads((directory / "artifact_hashes.json").read_text(encoding="utf-8"))
+    for name, digest in hashes.items():
+        if Path(name).name != name or hashlib.sha256((directory / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"artifact checksum mismatch: {name}")
+    record = json.loads((directory / "experiment_config.json").read_text(encoding="utf-8"))
+    manifests = json.loads((directory / "trace_manifest.json").read_text(encoding="utf-8"))
+
+    def read_csv(name, columns):
+        with (directory / name).open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if reader.fieldnames != list(columns):
+                raise ValueError(f"incorrect CSV schema: {name}")
+            return list(reader)
+
+    rows = read_csv("performance_results.csv", COLUMNS)
+    cache_size = read_csv("cache_size_results.csv", COLUMNS)
+    if sorted(rows, key=lambda row: (row["workload"], row["algorithm"], int(row["capacity"]))) != cache_size:
+        raise ValueError("cache-size view differs from performance results")
+    summary = validate_rows(rows, read_csv("experiment_plan.csv", PLAN_COLUMNS), manifests,
+                            run_id=record["run_id"], phase=record["phase"], test_mode=record["is_test_data"])
+    validate_rows(read_csv("smoke_results.csv", COLUMNS), read_csv("smoke_plan.csv", PLAN_COLUMNS), manifests,
+                  run_id=record["run_id"], phase="smoke", test_mode=record["is_test_data"])
+    # Independently regenerate input rather than trusting only stored hashes.
+    for entry in manifests:
+        trace, params = generate_trace(entry["workload"], entry["num_requests"], entry["num_keys"], entry["seed"])
+        if trace_digest(trace) != entry["trace_sha256"] or params != entry["parameters"]:
+            raise ValueError("input trace could not be regenerated")
+    return summary
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--phase", choices=("smoke", "full"), default="full")
+    parser.add_argument("--run-id")
+    parser.add_argument("--output-root", type=Path, default=OUTPUT_ROOT)
+    parser.add_argument("--validate-run", type=Path)
+    parser.add_argument("--require-all", action="store_true", help="exit 2 if any algorithm is not READY")
+    args = parser.parse_args()
+    if args.validate_run:
+        print(json.dumps(validate_run(args.validate_run), indent=2))
+        return 0
+    directory, summary = run_suite(load_config(args.config), phase=args.phase,
+                                   output_root=args.output_root, run_id=args.run_id)
+    print(f"Run directory: {directory}")
+    print(json.dumps(summary, indent=2))
+    return 2 if args.require_all and summary["status"] != "COMPLETED" else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

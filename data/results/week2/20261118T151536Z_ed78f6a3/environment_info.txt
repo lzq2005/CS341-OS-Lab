@@ -1,0 +1,7 @@
+Python: 3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]
+Executable: D:\Users\张效诚\AppData\Local\Programs\Python\Python312\python.exe
+Platform: Windows-11-10.0.26200-SP0
+Machine: AMD64
+Dependencies: Python standard library only
+Scope: single-process Python synthetic cache simulation
+No native multithreaded throughput measurement; no 6x speedup claim.

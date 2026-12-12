@@ -1,0 +1,11 @@
+{
+  "csv_integrity": "PASS",
+  "measurement_rows": 24,
+  "performance_evaluation": "MEASURED",
+  "status": "COMPLETED",
+  "planned_measurements": 24,
+  "pending_measurements": 0,
+  "smoke_measurements": 24,
+  "trace_reproducibility": "PASS",
+  "completed_at_utc": "2026-11-18T15:15:36.758686+00:00"
+}

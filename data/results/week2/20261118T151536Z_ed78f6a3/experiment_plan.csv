@@ -1,0 +1,25 @@
+workload,algorithm,seed,num_requests,num_keys,capacity,small_ratio,status,reason
+uniform,FIFO,42,1000,100,10,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+uniform,LRU,42,1000,100,10,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+uniform,S3FIFO,42,1000,100,10,0.1,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+uniform,FIFO,42,1000,100,20,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+uniform,LRU,42,1000,100,20,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+uniform,S3FIFO,42,1000,100,20,0.1,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+hotspot,FIFO,42,1000,100,10,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+hotspot,LRU,42,1000,100,10,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+hotspot,S3FIFO,42,1000,100,10,0.1,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+hotspot,FIFO,42,1000,100,20,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+hotspot,LRU,42,1000,100,20,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+hotspot,S3FIFO,42,1000,100,20,0.1,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+sequential,FIFO,42,1000,100,10,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+sequential,LRU,42,1000,100,10,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+sequential,S3FIFO,42,1000,100,10,0.1,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+sequential,FIFO,42,1000,100,20,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+sequential,LRU,42,1000,100,20,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+sequential,S3FIFO,42,1000,100,20,0.1,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+zipf,FIFO,42,1000,100,10,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+zipf,LRU,42,1000,100,10,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+zipf,S3FIFO,42,1000,100,10,0.1,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+zipf,FIFO,42,1000,100,20,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+zipf,LRU,42,1000,100,20,,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness
+zipf,S3FIFO,42,1000,100,20,0.1,COMPLETED,automated acceptance checks passed; not a proof of full algorithm correctness

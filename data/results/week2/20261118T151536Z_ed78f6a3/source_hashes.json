@@ -1,0 +1,15 @@
+{
+  "src/__init__.py": "5950f317c223cec15494d57ef9a72a9db8cbf036f48bd3ea48d1f42926f7336c",
+  "src/algorithm_adapters.py": "352a5f64528fcbda2ff1b765499db11eaf87bdbc2c6d42c19403ac393a09fd52",
+  "src/algorithm_registry.py": "4d38904c3b4be0b26d07226d7525eff7cdf8fa323f11f6541f92e88ca2ca6b1f",
+  "src/algorithm_validation.py": "d3ba5384f4de7cc5affcad834acc5d223505e7d313aa69098b4a819f241f5964",
+  "src/algorithms/__init__.py": "4afd85143ea4dbc7393cb548cb83450f9a9f9088dec89d2672b79687333e3ce8",
+  "src/algorithms/fifo.py": "dd28dea8361b556ce034add0b561e7b7ccadc0f2abfd70e65a424ddec530dde8",
+  "src/algorithms/lru.py": "d40d3725728f6ff04053a2a4b85ae97bb5239b288fbe42063b386cf91e065e1f",
+  "src/algorithms/s3fifo.py": "48095d1c2b6afc784dec4af7a56d6e58eee5f9b73e39ba093fe58e9ddc8362b2",
+  "src/experiment.py": "09e8f4c010ee612d49ac56d84e4254ddb08ee3a0d7c6143ba76582feaa98a242",
+  "src/plot_results.py": "de5b4353f4fb1bae3b97952344eebbd4ef1eea96401c8341715f46478518bcf3",
+  "src/week2.py": "cc3e42f45f709af4f22145e7885ede52200f472cafa0dac3042adfe31c468532",
+  "src/workloads.py": "d7aa6e6450389dfd71a3cd8b7bbf4bddae9eb242434131826868cec1781922f5",
+  "configs/week2.json": "922f3c44ff8898a94510ef6b35133cffaae3d3d6da9c8d4036300e7157327a50"
+}
